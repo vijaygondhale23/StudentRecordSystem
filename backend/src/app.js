@@ -11,8 +11,16 @@ const app = express();
 // Middlewares
 app.use(helmet()); // Set security HTTP headers
 // app.use(limiter); // Rate limiting
+const allowedOrigins = ['http://localhost:5173'];
 app.use(cors({
-    origin: 'http://localhost:5173', // Frontend URL for Vite dev Server
+    origin: function (origin, callback) {
+        // Allow localhost for dev, and ANY vercel.app domain for production automatically
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
     credentials: true
 }));
 app.use(express.json({ limit: '50mb' }));
